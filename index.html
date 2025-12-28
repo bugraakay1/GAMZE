@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>❤️</title>
+<style>
+  /* Genel ayarlar */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #fff0f5;
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    touch-action: manipulation; /* mobil dokunma gecikmesini azaltır */
+  }
+
+  .instructions {
+    font-size: 1.8rem;
+    font-weight: bold;
+    z-index: 10;
+    color: #ff69b4;
+    text-shadow: 1px -1px 7px rgba(255, 182, 193, 0.8);
+    animation: pulse 2s infinite;
+    text-align: center;
+    padding: 0 10px;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .projectile {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+  }
+
+  .particule {
+    position: absolute;
+    font-size: 2rem;
+    font-family: "Cursive", serif;
+    font-weight: bold;
+    color: white;
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .heart {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: pink;
+    transform: rotate(45deg);
+    opacity: 0.7;
+    animation: floatDown linear infinite;
+    pointer-events: none;
+  }
+
+  .heart::before,
+  .heart::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: pink;
+    border-radius: 50%;
+  }
+
+  .heart::before { top: -8px; left: 0; }
+  .heart::after { left: -8px; top: 0; }
+
+  @keyframes floatDown {
+    0% {
+      transform: translateY(-100px) rotate(45deg);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(110vh) rotate(45deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="instructions">Ekrana Dokun! 💖</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <script>
+    const colors = [
+      "#ff6f91", "#ff9671", "#ffc75f", "#f9f871", "#ff4c4c", "#ffcc00"
+    ];
+    const letters = "GAMZE";
+
+    function createFirework(x, y) {
+      const launchHeight = Math.random() * (window.innerHeight / 3) + window.innerHeight / 4;
+      const projectile = document.createElement("div");
+      projectile.classList.add("projectile");
+      document.body.appendChild(projectile);
+      projectile.style.left = `${x}px`;
+      projectile.style.top = `${y}px`;
+
+      anime({
+        targets: projectile,
+        translateY: -launchHeight,
+        duration: 1000,
+        easing: "easeOutQuad",
+        complete: () => {
+          projectile.remove();
+          createBurst(x, y - launchHeight);
+        }
+      });
+    }
+
+    function createBurst(x, y) {
+      document.querySelector('.instructions').style.display = 'none';
+      letters.split("").forEach(letter => createLetterParticle(x, y, letter));
+      for (let i = 0; i < 30; i++) createParticle(x, y, true);
+    }
+
+    function createLetterParticle(x, y, letter) {
+      const el = document.createElement("div");
+      el.classList.add("particule");
+      el.textContent = letter;
+      el.style.color = colors[Math.floor(Math.random() * colors.length)];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      animateParticle(el, false);
+    }
+
+    function createParticle(x, y, isSparkle) {
+      const el = document.createElement("div");
+      el.classList.add("sparkle");
+      el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      animateParticle(el, true);
+    }
+
+    function animateParticle(el, isSparkle) {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = anime.random(60, 150);
+      const duration = anime.random(1000, 1800);
+      const fallDistance = anime.random(20, 70);
+      const scale = isSparkle ? Math.random() * 0.6 + 0.4 : Math.random() * 1 + 0.5;
+
+      anime.timeline({
+        targets: el,
+        easing: "easeOutCubic",
+        duration,
+        complete: () => el.remove()
+      })
+      .add({
+        translateX: Math.cos(angle) * distance,
+        translateY: Math.sin(angle) * distance,
+        scale: [0, scale],
+        opacity: [1, 0.9]
+      })
+      .add({
+        translateY: `+=${fallDistance}px`,
+        opacity: [0.9, 0],
+        easing: "easeInCubic",
+        duration: duration / 2
+      });
+    }
+
+    function createFloatingHearts() {
+      const pastelColors = ['#ffb6c1', '#ffd1dc', '#ffe4e1', '#e0bbf3', '#b5ead7', '#caffbf', '#fdfd96', '#a0c4ff', '#ffc6ff'];
+      for (let i = 0; i < 30; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.top = `${-Math.random() * 100}px`;
+        heart.style.animationDuration = `${6 + Math.random() * 8}s`;
+        heart.style.backgroundColor = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+        document.body.appendChild(heart);
+      }
+    }
+
+    // Dokunma ve tıklama olayları (mobil + pc)
+    document.addEventListener("click", e => createFirework(e.clientX, e.clientY));
+    document.addEventListener("touchstart", e => {
+      const touch = e.touches[0];
+      createFirework(touch.clientX, touch.clientY);
+    });
+
+    window.onload = () => {
+      createFloatingHearts();
+      createFirework(window.innerWidth / 2, window.innerHeight / 2);
+    };
+  </script>
+</body>
+</html>
